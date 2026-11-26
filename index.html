@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min økt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig, praktisk arbeidsverktøy for en underviser — klart og raskt å fylle ut
+   IDEA: et trykt øktkort / timeplanark, som skissen: felt i rader, tydelige rammer
+   PICTURE: selve skjemaet er bildet, med et levende øktkort under som oppsummerer
+   COLOUR and TYPE: hvitt, svart, signalrødt #e4002b, én grå; natt #0e0e0e — Archivo bred 800 + Archivo
+   LAYOUT: én kolonne, maks 860px, tykk toppstrek, felt i rutenett som stables under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#111,#e8e8e8);--soft:light-dark(#f3f3f3,#1a1a1a);--red:light-dark(#e4002b,#ff3355);--field:light-dark(#fff,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 64px}
+header{border-top:8px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:28px}
+h1{font-size:clamp(22px,3.5vw,28px);line-height:1.05;margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+.status{font-size:12px;color:var(--grey);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--grey);transition:background .3s}
+.dot.ok{background:#1a8a3a}
+form{display:grid;gap:15px}
+.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.9fr);gap:16px}
+.f{display:flex;flex-direction:column;gap:6px}
+label,.lab{font-weight:700;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.req{color:var(--red)}
+.hint{font-weight:400;color:var(--grey);font-size:11px;white-space:nowrap}
+input,textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:3px;padding:7px 9px;min-height:36px;width:100%}
+textarea{resize:vertical;min-height:96px;line-height:1.5}
+input::placeholder,textarea::placeholder{color:var(--grey)}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.invalid{border-color:var(--red)}
+.err{color:var(--red);font-size:13px;min-height:0}
+.lub{display:grid;gap:8px;counter-reset:l}
+.lubi{display:grid;grid-template-columns:2.2em minmax(0,1fr) 36px;gap:8px;align-items:center}
+.lubi::before{counter-increment:l;content:counter(l) ".";font-weight:800;font-stretch:112%;font-size:14px;text-align:right}
+button{font:inherit;font-weight:700;font-size:12.5px;border-radius:3px;cursor:pointer;min-height:36px;padding:0 12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+button:hover{background:var(--soft)}
+.x{padding:0;width:36px;font-size:18px;line-height:1;color:var(--grey)}
+.x:hover{color:var(--red)}
+.add{justify-self:start;margin-left:calc(2.2em + 8px)}
+.count{font-variant-numeric:tabular-nums}
+.count.over{color:var(--red);font-weight:700}
+.bar{height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .15s}
+.bar i.over{background:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;border-top:2px solid var(--line);padding-top:20px}
+.primary{background:var(--ink);color:var(--bg)}
+.primary:hover{background:var(--red);border-color:var(--red);color:#fff}
+.ghost{margin-left:auto;border-color:transparent;color:var(--grey)}
+.ghost:hover{color:var(--red);background:transparent}
+.toast{font-size:12px;color:var(--grey);align-self:center}
+/* Øktkort */
+.card{margin-top:44px;border:2px solid var(--line);border-radius:3px}
+.card h2{margin:0;font-size:11px;font-weight:700;color:var(--grey);padding:10px 18px;border-bottom:2px solid var(--line);background:var(--soft)}
+.cbody{padding:20px 18px 22px;display:grid;gap:14px}
+.ctitle{font-size:clamp(18px,2.6vw,20px);font-weight:800;font-stretch:112%;line-height:1.1;margin:0;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--grey);font-size:12.5px}
+.meta b{color:var(--ink);white-space:nowrap}
+.sum{font-size:14px;border-left:4px solid var(--red);padding-left:12px;margin:0}
+.card h3{font-size:12.5px;margin:0 0 4px}
+.card p,.card ol{margin:0}
+.card ol{padding-left:1.4em}
+.empty{color:var(--grey);font-style:italic}
+.pre{white-space:pre-wrap}
+/* Dialog */
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:10}
+.modal.open{display:grid}
+.box{background:var(--bg);border:2px solid var(--line);border-radius:3px;padding:22px;max-width:400px;width:100%}
+.box p{margin:0 0 18px}
+.box div{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.danger{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .f:first-child{grid-column:1/-1}}
+@media(max-width:600px){.ghost{margin-left:0}.add{margin-left:0}.lubi{grid-template-columns:1.6em minmax(0,1fr) 36px}}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;color:#000;font-size:11pt}
+  header,form,.modal,.card h2{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .card{margin:0;border:0}
+  .cbody{padding:0}
+  .ctitle{font-size:20pt}
+  .sum{border-color:#e4002b}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Min økt</h1>
+  <div class="status" aria-live="polite"><span class="dot" id="dot"></span><span id="saved">Ikke lagret ennå</span></div>
+</header>
+
+<form id="form" novalidate>
+  <div class="row">
+    <div class="f">
+      <label for="navn"><span>Øktnavn/tema <span class="req">*</span></span></label>
+      <input id="navn" name="navn" autocomplete="off" placeholder="F.eks. Introduksjon til statistikk">
+    </div>
+    <div class="f">
+      <label for="emne">Emne</label>
+      <input id="emne" name="emne" autocomplete="off" placeholder="F.eks. MAT101">
+    </div>
+    <div class="f">
+      <label for="dato">Dato</label>
+      <input id="dato" name="dato" type="date">
+    </div>
+    <div class="f">
+      <label for="varighet">Varighet (min)</label>
+      <input id="varighet" name="varighet" type="number" min="0" step="5" inputmode="numeric" placeholder="90">
+    </div>
+  </div>
+
+  <div class="f">
+    <label for="beskrivelse">Beskrivelse</label>
+    <textarea id="beskrivelse" name="beskrivelse" placeholder="Skriv inn beskrivelse av økta"></textarea>
+  </div>
+
+  <div class="f">
+    <span class="lab" id="lubLab"><span>Læringsutbytter</span><span class="hint">Ett per linje</span></span>
+    <div class="lub" id="lub" role="group" aria-labelledby="lubLab"></div>
+    <button type="button" class="add" id="addLub">+ Legg til læringsutbytte</button>
+  </div>
+
+  <div class="f">
+    <label for="oppsummering"><span>Oppsummering av økta i en eller to setninger</span><span class="hint count" id="count">0 / 144</span></label>
+    <textarea id="oppsummering" name="oppsummering" maxlength="144" style="min-height:90px" placeholder="Maks 144 tegn"></textarea>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="primary">Lagre økt</button>
+    <button type="button" id="print">Skriv ut</button>
+    <button type="button" id="copy">Kopier som tekst</button>
+    <span class="toast" id="toast" aria-live="polite"></span>
+    <button type="button" class="ghost" id="clear">Tøm skjema</button>
+  </div>
+  <div class="err" id="err" aria-live="assertive"></div>
+</form>
+
+<section class="card" aria-label="Øktkort">
+  <h2>Øktkort – forhåndsvisning</h2>
+  <div class="cbody" id="preview"></div>
+</section>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtext">
+  <div class="box">
+    <p id="mtext">Vil du tømme hele skjemaet? Dette kan ikke angres.</p>
+    <div><button type="button" id="cancel">Avbryt</button><button type="button" class="danger" id="confirm">Tøm skjema</button></div>
+  </div>
+</div>
+
+<script>
+{
+const KEY = 'min-okt-v1';
+const $ = id => document.getElementById(id);
+const fields = ['navn','emne','dato','varighet','beskrivelse','oppsummering'];
+const MAX = 144;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let saveTimer, toastTimer;
+
+function lubRow(val = '') {
+  const d = document.createElement('div');
+  d.className = 'lubi';
+  d.innerHTML = '<input placeholder="Skriv inn LUB – f.eks. «Studenten kan forklare …»" aria-label="Læringsutbytte"><button type="button" class="x" aria-label="Fjern læringsutbytte">×</button>';
+  const inp = d.querySelector('input');
+  inp.value = val;
+  inp.addEventListener('input', changed);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); const n = lubRow(); d.after(n); n.querySelector('input').focus(); changed(); }
+    if (e.key === 'Backspace' && !inp.value && $('lub').children.length > 1) {
+      e.preventDefault(); const p = d.previousElementSibling || d.nextElementSibling; d.remove(); p?.querySelector('input').focus(); changed();
+    }
+  });
+  d.querySelector('.x').addEventListener('click', () => {
+    if ($('lub').children.length > 1) d.remove(); else inp.value = '';
+    changed();
+  });
+  return d;
+}
+
+function getData() {
+  const o = {};
+  fields.forEach(f => o[f] = $(f).value);
+  o.lub = [...$('lub').querySelectorAll('input')].map(i => i.value);
+  return o;
+}
+
+function setData(o) {
+  fields.forEach(f => $(f).value = o?.[f] ?? '');
+  $('lub').innerHTML = '';
+  const list = o?.lub?.length ? o.lub : ['', ''];
+  list.forEach(v => $('lub').append(lubRow(v)));
+}
+
+function fmtDate(v) {
+  if (!v) return '';
+  const d = new Date(v + 'T12:00');
+  return isNaN(d) ? v : d.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+function fmtDur(m) {
+  m = parseInt(m, 10);
+  if (!m || m < 0) return '';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h ? `${h} t${r ? ' ' + r + ' min' : ''}` : `${m} min`;
+}
+
+function render() {
+  const o = getData();
+  const n = o.oppsummering.length;
+  $('count').textContent = `${n} / ${MAX}`;
+  $('count').classList.toggle('over', n >= MAX);
+  $('bar').style.width = Math.min(100, n / MAX * 100) + '%';
+  $('bar').classList.toggle('over', n >= MAX);
+
+  const lubs = o.lub.map(s => s.trim()).filter(Boolean);
+  const meta = [
+    o.emne && `Emne: <b>${esc(o.emne)}</b>`,
+    o.dato && `Dato: <b>${esc(fmtDate(o.dato))}</b>`,
+    fmtDur(o.varighet) && `Varighet: <b>${esc(fmtDur(o.varighet))}</b>`
+  ].filter(Boolean);
+  $('preview').innerHTML = `
+    <p class="ctitle">${o.navn.trim() ? esc(o.navn) : '<span class="empty">Øktnavn/tema</span>'}</p>
+    ${meta.length ? `<div class="meta">${meta.map(m => `<span>${m}</span>`).join('')}</div>` : ''}
+    ${o.oppsummering.trim() ? `<p class="sum">${esc(o.oppsummering)}</p>` : ''}
+    <div><h3>Beskrivelse</h3>${o.beskrivelse.trim() ? `<p class="pre">${esc(o.beskrivelse)}</p>` : '<p class="empty">Ingen beskrivelse ennå</p>'}</div>
+    <div><h3>Læringsutbytter</h3>${lubs.length ? `<ol>${lubs.map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : '<p class="empty">Ingen læringsutbytter ennå</p>'}</div>`;
+}
+
+function save(msg) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(getData()));
+    $('dot').classList.add('ok');
+    $('saved').textContent = msg || 'Utkast lagret i nettleseren ' + new Date().toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    $('saved').textContent = 'Kan ikke lagre i denne nettleseren';
+  }
+}
+
+function changed() {
+  render();
+  $('err').textContent = '';
+  $('navn').classList.remove('invalid');
+  $('dot').classList.remove('ok');
+  $('saved').textContent = 'Endringer …';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => save(), 600);
+}
+
+function toast(t) {
+  $('toast').textContent = t;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').textContent = '', 3000);
+}
+
+function asText() {
+  const o = getData();
+  const lubs = o.lub.map(s => s.trim()).filter(Boolean);
+  return [
+    `Øktnavn/tema: ${o.navn}`,
+    `Emne: ${o.emne}`,
+    `Dato: ${fmtDate(o.dato)}`,
+    `Varighet: ${o.varighet ? o.varighet + ' min' : ''}`,
+    '',
+    'Beskrivelse:',
+    o.beskrivelse,
+    '',
+    'Læringsutbytter:',
+    ...lubs.map((l, i) => `${i + 1}. ${l}`),
+    '',
+    'Oppsummering:',
+    o.oppsummering
+  ].join('\n');
+}
+
+fields.forEach(f => $(f).addEventListener('input', changed));
+$('addLub').addEventListener('click', () => { const r = lubRow(); $('lub').append(r); r.querySelector('input').focus(); changed(); });
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!$('navn').value.trim()) {
+    $('navn').classList.add('invalid');
+    $('err').textContent = 'Fyll inn øktnavn/tema før du lagrer.';
+    $('navn').focus();
+    return;
+  }
+  clearTimeout(saveTimer);
+  save('Økta er lagret i nettleseren');
+  toast('Lagret ✓');
+});
+
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(asText()); toast('Kopiert til utklippstavlen'); }
+  catch (e) { toast('Kopiering ble blokkert – merk teksten i øktkortet manuelt'); }
+});
+
+const modal = $('modal');
+$('clear').addEventListener('click', () => { modal.classList.add('open'); $('cancel').focus(); });
+$('cancel').addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+$('confirm').addEventListener('click', () => {
+  modal.classList.remove('open');
+  setData(null);
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  render();
+  $('dot').classList.remove('ok');
+  $('saved').textContent = 'Skjemaet er tømt';
+  $('navn').focus();
+});
+
+function makePdf() {
+  const o = getData();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const L = 20, W = 170, BOTTOM = 280;
+  let y = 22;
+  const need = h => { if (y + h > BOTTOM) { doc.addPage(); y = 22; } };
+  const text = (t, size, style = 'normal', gap = 1.6) => {
+    doc.setFont('helvetica', style); doc.setFontSize(size);
+    const lines = doc.splitTextToSize(t, W);
+    const lh = size * 0.3528 * 1.35;
+    lines.forEach(l => { need(lh); doc.text(l, L, y); y += lh; });
+    y += gap;
+  };
+  doc.setDrawColor(17); doc.setLineWidth(1.6); doc.line(L, 14, L + W, 14);
+  text(o.navn.trim() || 'Uten navn', 18, 'bold', 2);
+  const meta = [o.emne && 'Emne: ' + o.emne, o.dato && 'Dato: ' + fmtDate(o.dato), fmtDur(o.varighet) && 'Varighet: ' + fmtDur(o.varighet)].filter(Boolean).join('   ·   ');
+  if (meta) { doc.setTextColor(90); text(meta, 10, 'normal', 4); doc.setTextColor(0); }
+  if (o.oppsummering.trim()) {
+    const y0 = y - 3.5;
+    text(o.oppsummering, 11.5, 'italic', 4);
+    doc.setDrawColor(228, 0, 43); doc.setLineWidth(1); doc.line(L - 4, y0, L - 4, y - 5);
+  }
+  text('Beskrivelse', 12, 'bold', 0.5);
+  text(o.beskrivelse.trim() || '–', 10.5, 'normal', 4);
+  text('Læringsutbytter', 12, 'bold', 0.5);
+  const lubs = o.lub.map(s => s.trim()).filter(Boolean);
+  if (!lubs.length) text('–', 10.5);
+  lubs.forEach((l, i) => text(`${i + 1}. ${l}`, 10.5, 'normal', 1));
+  return doc.output('blob');
+}
+
+function fileName() {
+  const base = (getData().navn.trim() || 'okt').replace(/[\\/:*?"<>|]+/g, '').slice(0, 60);
+  return `${base}.pdf`;
+}
+
+$('print').addEventListener('click', async () => {
+  let downloads = null;
+  try { downloads = await window.claude?.use('downloads'); } catch (e) {}
+  if (!downloads || !window.jspdf) {
+    try { window.print(); } catch (e) {}
+    toast('Bruk Ctrl+P / Cmd+P for å skrive ut øktkortet');
+    return;
+  }
+  try {
+    await downloads.save({ filename: fileName(), data: makePdf() });
+    toast('PDF lagret – åpne den og skriv ut');
+  } catch (e) {
+    if (e?.code === 'declined') toast('Nedlasting avbrutt');
+    else if (e?.code === 'rate_limited') toast('Vent litt og prøv igjen');
+    else { try { window.print(); } catch (_) {} toast('Bruk Ctrl+P / Cmd+P for å skrive ut øktkortet'); }
+  }
+});
+
+let stored = null;
+try { stored = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+setData(stored);
+if (stored) { $('dot').classList.add('ok'); $('saved').textContent = 'Utkast hentet fra forrige gang'; }
+render();
+}
+</script>
+</body>
+</html>
