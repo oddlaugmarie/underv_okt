@@ -10,33 +10,34 @@
 /* VOICE: lett og oppløftende arbeidsverktøy for undervisere, fortsatt kompakt
    IDEA: et øktark som ligger oppå et farget skrivebordsunderlag
    PICTURE: skjemaet som et hvitt ark som overlapper et koboltblått bånd; øktkortet som en løs lapp under
-   COLOUR and TYPE: kobolt #2f4bff, korall #ff6a4d, lys blågrå #f1f3fb; natt #10121a — Figtree
+   COLOUR and TYPE: fra logoen – havblå #005a8c, cyan #00a0e3, magenta #e5007e, oransje #ec5a24, gul, svart; natt #0b1218 — Figtree
    LAYOUT: én kolonne, maks 860px, felt uten rammer på myk bakgrunn, pilleknapper */
-:root{color-scheme:light dark;--bg:light-dark(#f1f3fb,#0b0d14);--sheet:light-dark(#fff,#151824);--ink:light-dark(#151a33,#eef0fa);--grey:light-dark(#6a7090,#9aa0bd);--fill:light-dark(#f1f3fb,#1e2232);--fillh:light-dark(#e8ebf8,#252a3d);--blue:light-dark(#2f4bff,#6f84ff);--band:light-dark(#2f4bff,#1f2fb0);--coral:#ff6a4d;--red:light-dark(#e0263f,#ff5b6e)}
+:root{color-scheme:light dark;--bg:light-dark(#eef5f9,#0b1218);--sheet:light-dark(#fff,#131d25);--ink:light-dark(#111,#eef3f6);--grey:light-dark(#5d6b77,#9aa9b5);--fill:light-dark(#eef5f9,#1b2833);--fillh:light-dark(#e1eef5,#22323e);--blue:light-dark(#005a8c,#4cc3f5);--cyan:#00a0e3;--band:light-dark(#005a8c,#07405f);--coral:#e5007e;--orange:#ec5a24;--red:light-dark(#e0263f,#ff5b6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-.band{background:var(--band);color:#fff;padding:28px max(5vw,16px) 88px;position:relative;overflow:hidden}
-.band svg{position:absolute;right:-70px;top:-80px;width:280px;height:190px;pointer-events:none}
-.in{max-width:860px;margin:0 auto;position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px}
+.band{background:var(--band);color:#fff;padding:34px max(5vw,16px) 80px}
+.band{position:relative}
+.band::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#111 0 18%,#e5007e 18% 24%,#6f7f8c 24% 36%,#bfe3f5 36% 46%,#e6e01a 46% 60%,#ec5a24 60% 70%,#5a4636 70% 75%,#3aa935 75% 78%,#d9c3a5 78% 82%,#00a0e3 82% 100%)}
+.in{max-width:860px;margin:0 auto;position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
 h1{font-size:clamp(24px,3.6vw,30px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
 .sub{margin:4px 0 0;opacity:.8;font-size:13px}
-.status{position:relative;z-index:1;font-size:12px;display:flex;align-items:center;gap:7px;background:rgb(255 255 255/.14);padding:5px 11px;border-radius:99px}
+.status{margin-top:12px;font-size:12px;display:inline-flex;align-items:center;gap:7px;background:rgb(255 255 255/.14);padding:5px 11px;border-radius:99px}
 .dot{width:8px;height:8px;border-radius:50%;background:rgb(255 255 255/.5);transition:background .3s}
-.dot.ok{background:#5cf0a0}
-.sheet{max-width:860px;margin:-64px auto 56px;padding:0 max(3vw,12px)}
-form{background:var(--sheet);border-radius:20px;padding:clamp(18px,3vw,32px);box-shadow:0 1px 2px rgb(20 30 80/.06),0 12px 40px -12px rgb(20 30 80/.18);display:grid;gap:18px;position:relative}
+.dot.ok{background:#3aa935;box-shadow:0 0 0 2px #fff}
+.sheet{max-width:860px;margin:-56px auto 56px;padding:0 max(3vw,12px)}
+form{background:var(--sheet);border-radius:20px;border-top:4px solid var(--cyan);padding:clamp(18px,3vw,32px);box-shadow:0 1px 2px rgb(20 30 80/.06),0 12px 40px -12px rgb(20 30 80/.18);display:grid;gap:18px;position:relative}
 .row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.9fr);gap:12px}
 .f{display:flex;flex-direction:column;gap:5px}
 label,.lab{font-weight:600;font-size:12px;color:var(--grey);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.req{color:var(--coral)}
+.req{color:var(--orange)}
 .hint{font-weight:400;font-size:11px;white-space:nowrap}
 input,textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--fill);border:0;border-bottom:2px solid transparent;border-radius:10px;padding:8px 11px;min-height:38px;width:100%;transition:background .15s,border-color .15s}
 input:hover,textarea:hover{background:var(--fillh)}
-input:focus,textarea:focus{outline:none;background:var(--sheet);border-bottom-color:var(--blue);box-shadow:0 0 0 1px var(--fillh)}
+input:focus,textarea:focus{outline:none;background:var(--sheet);border-bottom-color:var(--cyan);box-shadow:0 0 0 1px var(--fillh)}
 textarea{resize:vertical;min-height:96px;line-height:1.5}
 input::placeholder,textarea::placeholder{color:var(--grey);opacity:.8}
-button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 input.invalid{border-bottom-color:var(--red);background:light-dark(#fff0f2,#2a1820)}
 .err{color:var(--red);font-size:12px}
 .err:empty{display:none}
@@ -54,11 +55,11 @@ button:active{transform:scale(.97)}
 .count{font-variant-numeric:tabular-nums}
 .count.over{color:var(--red);font-weight:700}
 .bar{height:4px;background:var(--fill);border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--coral));width:0;border-radius:2px;transition:width .15s}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#00a0e3,#e6e01a 60%,#ec5a24);width:0;border-radius:2px;transition:width .15s}
 .bar i.over{background:var(--red)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
 .primary{background:var(--blue);color:#fff}
-.primary:hover{background:var(--coral)}
+.primary:hover{background:#111;color:#fff}
 .ghost{margin-left:auto;background:transparent;color:var(--grey)}
 .ghost:hover{color:var(--red);background:transparent}
 .toast{font-size:12px;color:var(--grey);align-self:center}
@@ -70,7 +71,7 @@ button:active{transform:scale(.97)}
 .meta{display:flex;flex-wrap:wrap;gap:6px}
 .meta span{background:var(--fill);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--grey)}
 .meta b{color:var(--ink);font-weight:600;white-space:nowrap}
-.sum{font-size:14px;margin:0;background:light-dark(#fff1ed,#2a1c1a);border-radius:12px;padding:10px 14px}
+.sum{font-size:14px;margin:0;background:light-dark(#e3f3fb,#12303f);border-radius:12px;padding:10px 14px}
 .card h3{font-size:12px;margin:0 0 3px;color:var(--blue)}
 .card p,.card ol{margin:0}
 .card ol{padding-left:1.3em}
@@ -86,7 +87,7 @@ button:active{transform:scale(.97)}
 .danger{background:var(--red);color:#fff}
 .danger:hover{background:var(--red);filter:brightness(1.1)}
 @media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .f:first-child{grid-column:1/-1}}
-@media(max-width:600px){.ghost{margin-left:0}.add{margin-left:0}.band svg{right:-130px;top:-100px}}
+@media(max-width:600px){.ghost{margin-left:0}.add{margin-left:0}}
 @media print{
   :root{color-scheme:light}
   body{background:#fff;color:#000;font-size:11pt}
@@ -102,15 +103,9 @@ button:active{transform:scale(.97)}
 </head>
 <body>
 <div class="band">
-  <svg viewBox="0 0 300 200" aria-hidden="true">
-    <circle cx="210" cy="70" r="90" fill="#ff6a4d" opacity=".9"/>
-    <circle cx="120" cy="150" r="44" fill="#fff" opacity=".12"/>
-    <circle cx="260" cy="170" r="22" fill="#fff" opacity=".25"/>
-    <path d="M40 40 q20 -24 40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  </svg>
-  <div class="in" style="z-index:1">
-    <div><h1>Min økt</h1><p class="sub">Planlegg og del undervisningsøkta di</p></div>
-    <div class="status" aria-live="polite"><span class="dot" id="dot"></span><span id="saved">Ikke lagret ennå</span></div>
+  <div class="in">
+    <div><h1>Min økt</h1><p class="sub">Planlegg og del undervisningsøkta di</p>
+      <div class="status" aria-live="polite"><span class="dot" id="dot"></span><span id="saved">Ikke lagret ennå</span></div></div>
   </div>
 </div>
 <main class="sheet">
@@ -155,7 +150,6 @@ button:active{transform:scale(.97)}
   <div class="actions">
     <button type="submit" class="primary">Lagre økt</button>
     <button type="button" id="print">Skriv ut</button>
-    <button type="button" id="copy">Kopier som tekst</button>
     <span class="toast" id="toast" aria-live="polite"></span>
     <button type="button" class="ghost" id="clear">Tøm skjema</button>
   </div>
@@ -278,26 +272,6 @@ function toast(t) {
   toastTimer = setTimeout(() => $('toast').textContent = '', 3000);
 }
 
-function asText() {
-  const o = getData();
-  const lubs = o.lub.map(s => s.trim()).filter(Boolean);
-  return [
-    `Øktnavn/tema: ${o.navn}`,
-    `Emne: ${o.emne}`,
-    `Dato: ${fmtDate(o.dato)}`,
-    `Varighet: ${o.varighet ? o.varighet + ' min' : ''}`,
-    '',
-    'Beskrivelse:',
-    o.beskrivelse,
-    '',
-    'Læringsutbytter:',
-    ...lubs.map((l, i) => `${i + 1}. ${l}`),
-    '',
-    'Heispitch:',
-    o.oppsummering
-  ].join('\n');
-}
-
 fields.forEach(f => $(f).addEventListener('input', changed));
 $('addLub').addEventListener('click', () => { const r = lubRow(); $('lub').append(r); r.querySelector('input').focus(); changed(); });
 
@@ -312,11 +286,6 @@ $('form').addEventListener('submit', e => {
   clearTimeout(saveTimer);
   save('Økta er lagret i nettleseren');
   toast('Lagret ✓');
-});
-
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(asText()); toast('Kopiert til utklippstavlen'); }
-  catch (e) { toast('Kopiering ble blokkert – merk teksten i øktkortet manuelt'); }
 });
 
 const modal = $('modal');
@@ -356,7 +325,7 @@ function makePdf() {
     text('Heispitch', 12, 'bold', 0.5);
     const y0 = y - 3.5;
     text(o.oppsummering, 11.5, 'italic', 4);
-    doc.setDrawColor(228, 0, 43); doc.setLineWidth(1); doc.line(L - 4, y0, L - 4, y - 5);
+    doc.setDrawColor(0, 160, 227); doc.setLineWidth(1); doc.line(L - 4, y0, L - 4, y - 5);
   }
   text('Beskrivelse', 12, 'bold', 0.5);
   text(o.beskrivelse.trim() || '–', 10.5, 'normal', 4);
