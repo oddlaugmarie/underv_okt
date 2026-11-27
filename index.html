@@ -137,7 +137,7 @@ button:active{transform:scale(.97)}
 
   <div class="f">
     <label for="beskrivelse">Beskrivelse</label>
-    <textarea id="beskrivelse" name="beskrivelse" placeholder="Skriv inn beskrivelse av økta"></textarea>
+    <textarea id="beskrivelse" name="beskrivelse" placeholder="Skriv inn en kort beskrivelse av tema og hva du ønsker å oppnå."></textarea>
   </div>
 
   <div class="f">
@@ -147,7 +147,7 @@ button:active{transform:scale(.97)}
   </div>
 
   <div class="f">
-    <label for="oppsummering"><span>Oppsummering av økta i en eller to setninger</span><span class="hint count" id="count">0 / 144</span></label>
+    <label for="oppsummering"><span>Skriv en kort «heispitch» for å vekke interessen til studentene:</span><span class="hint count" id="count">0 / 144</span></label>
     <textarea id="oppsummering" name="oppsummering" maxlength="144" style="min-height:90px" placeholder="Maks 144 tegn"></textarea>
     <div class="bar" aria-hidden="true"><i id="bar"></i></div>
   </div>
@@ -247,7 +247,7 @@ function render() {
   $('preview').innerHTML = `
     <p class="ctitle">${o.navn.trim() ? esc(o.navn) : '<span class="empty">Øktnavn/tema</span>'}</p>
     ${meta.length ? `<div class="meta">${meta.map(m => `<span>${m}</span>`).join('')}</div>` : ''}
-    ${o.oppsummering.trim() ? `<p class="sum">${esc(o.oppsummering)}</p>` : ''}
+    ${o.oppsummering.trim() ? `<div><h3>Heispitch</h3><p class="sum">${esc(o.oppsummering)}</p></div>` : ''}
     <div><h3>Beskrivelse</h3>${o.beskrivelse.trim() ? `<p class="pre">${esc(o.beskrivelse)}</p>` : '<p class="empty">Ingen beskrivelse ennå</p>'}</div>
     <div><h3>Læringsutbytter</h3>${lubs.length ? `<ol>${lubs.map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : '<p class="empty">Ingen læringsutbytter ennå</p>'}</div>`;
 }
@@ -293,7 +293,7 @@ function asText() {
     'Læringsutbytter:',
     ...lubs.map((l, i) => `${i + 1}. ${l}`),
     '',
-    'Oppsummering:',
+    'Heispitch:',
     o.oppsummering
   ].join('\n');
 }
@@ -353,6 +353,7 @@ function makePdf() {
   const meta = [o.emne && 'Emne: ' + o.emne, o.dato && 'Dato: ' + fmtDate(o.dato), fmtDur(o.varighet) && 'Varighet: ' + fmtDur(o.varighet)].filter(Boolean).join('   ·   ');
   if (meta) { doc.setTextColor(90); text(meta, 10, 'normal', 4); doc.setTextColor(0); }
   if (o.oppsummering.trim()) {
+    text('Heispitch', 12, 'bold', 0.5);
     const y0 = y - 3.5;
     text(o.oppsummering, 11.5, 'italic', 4);
     doc.setDrawColor(228, 0, 43); doc.setLineWidth(1); doc.line(L - 4, y0, L - 4, y - 5);
